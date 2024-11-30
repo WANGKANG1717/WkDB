@@ -1,96 +1,102 @@
-# WkDB 使用说明
+# WkDB
 
-## 简介
-`WkDB` 是一个封装好的 SQLite 数据库操作类，旨在简化 SQLite 数据库的常见操作，如连接数据库、创建表、插入数据、查询数据、删除数据等。该类支持线程安全，易于使用，并提供了详细的日志记录。
+## 项目简介
 
-## 特性
-- **易于使用**: 通过简单的方法调用即可完成复杂的数据库操作。
-- **线程安全**: 使用锁机制，确保在多线程环境下的安全访问。
-- **连接管理**: 自动管理数据库连接，定期检查连接状态，以确保连接有效。
-- **日志记录**: 记录操作过程中的重要信息，以便于调试和错误追踪。
+WkDB是一个轻量级的数据库操作封装类，旨在简化Python应用程序中对MySQL和SQLite3数据库的操作。通过WkDB，开发者可以轻松进行数据库连接、查询、插入、更新和删除等常见任务，而无需编写冗长的SQL语句和处理复杂的数据库连接逻辑。WkDB提供了一致、直观的API，使数据库操作变得更为高效和易于维护。
+
+## 主要特性
+
+- **多数据库支持**：支持MySQL和SQLite3，用户可以根据需求在两者之间进行选择。
+- **自动连接管理**：内置长连接机制，定期检查连接状态，以防止因长时间不活动导致的连接超时。
+- **简易操作接口**：提供简化的接口用于执行常见的数据库操作，包括创建表、插入、查询、更新和删除数据。
+- **丰富的日志记录**：集成日志功能，便于跟踪数据库操作的所有细节，包括成功和失败的信息。
+- **批量操作支持**：支持批量插入和删除操作，提升数据处理性能。
+- **异常处理机制**：提供明确的异常处理，确保在操作失败时能够立即捕获并反馈错误信息。
+- **灵活的参数配置**：通过关键字参数支持多种配置，增强灵活性和可扩展性。
 
 ## 安装
-```python
-pip install WkDB。
+
+在使用WkDB之前，请确保安装了相应的数据库驱动程序。
+
+对于MySQL：
+```bash
+pip install pymysql
 ```
 
-## 导入
+对于SQLite（Python自带SQLite模块，无需额外安装）：
+
+将WkDB.py文件下载到您的项目目录中，并在代码中导入：
 ```python
 from WkDB import WkDB
 ```
 
 ## 使用示例
 
+以下是使用WkDB的基本示例代码，演示了如何与数据库进行交互：
+
 ```python
-# 创建数据库连接
-db = WkDB("example.db")
+# 导入WkDB类
+from WkDB import WkDB
 
-# 设置表名
-db.set_table("test_table")
+# 初始化WkDB对象
+db = WkDB(
+    time_interval=60,  # 连接保持的时间间隔
+    db_type="mysql",   # 数据库类型（mysql或sqlite3）
+    host="localhost",  # 数据库主机
+    user="your_user",  # 数据库用户名
+    password="your_password",  # 数据库密码
+    database="your_database"    # 数据库名称
+)
 
-# 创建表
-columns = {
-    "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
-    "name": "VARCHAR(255)",
-    "age": "INTEGER"
-}
-db.create_table(columns)
+# 设置要操作的表
+db.set_table("your_table")
 
-# 插入数据
-db.insert_row({"name": "Alice", "age": 30})
+# 创建新的表
+db.create_table({
+    "id": "INTEGER PRIMARY KEY",
+    "name": "TEXT"
+})
 
-# 查询列名
-column_names = db.get_column_names()
-print(f"Columns in the table: {column_names}")
+# 插入一条数据
+db.insert_row({"id": 1, "name": "wangkang"})
 
-# 检查数据是否存在
-exists = db.exists({"name": "Alice"})
-print(f"Does Alice exist? {exists}")
+# 查询所有数据
+data = db.select_all()
+print(data)
 
-# 删除表
-db.delete_table()
+# 更新数据
+db.update({"id": 1}, {"name": "new_name"})
+
+# 删除指定行
+db.delete_row({"id": 1})
 
 # 关闭数据库连接
 db.close()
 ```
 
-## 方法说明
+## API 文档
 
-### `__init__(database, time_interval=60, **kwargs)`
-- **database**: 数据库文件路径。
-- **time_interval**: 连接检查时间间隔（秒），默认为 60 秒。
+WkDB 的API文档可以在项目中找到，其中详细描述了每个方法的使用方式和参数。
 
-### `set_table(table)`
-- 设置当前操作的表名。
+### 方法概览
 
-### `create_table(obj: dict, delete_if_exists=False)`
-- 创建数据库表。如果 `delete_if_exists` 为 `True`，将删除现有表后重新创建。
+- `__init__(time_interval, db_type, **kwargs)`: 初始化WkDB实例，设置连接参数。
+- `set_table(table)`: 设置当前操作的表。
+- `create_table(obj)`: 创建新表。
+- `insert_row(obj)`: 插入一行数据。
+- `select_all()`: 查询所有数据。
+- `update(target_obj, new_obj)`: 根据条件更新数据。
+- `delete_row(obj)`: 根据条件删除数据。
+- `close()`: 关闭数据库连接。
 
-### `insert_row(*args, **kwargs)`
-- 向表中插入一行数据。
+## 贡献
 
-### `get_column_names()`
-- 获取当前表的列名。
-
-### `exists(*args, **kwargs)`
-- 检查符合条件的数据是否存在。
-
-### `delete_table()`
-- 删除当前表。
-
-### `close()`
-- 手动关闭数据库连接。
-
-## 日志
-日志将通过 `WkLog` 类记录操作状态，可以根据需要进行扩展和配置。
-
-## 注意事项
-- 请确保在使用 `WkDB` 类时，提供的表名不包含危险字符或保留关键字。
-- 在多线程环境下，请谨慎设置线程锁，以避免出现竞争条件。
+我们欢迎来自社区的贡献和改进！如果您有新的特性建议、bug报告或其他意见，请通过GitHub提交问题或拉取请求。
 
 ## 许可证
-本项目遵循相关开源协议，使用时请遵守相应的许可条款。
+
+本项目采用MIT许可证，详细许可证信息请参见LICENSE文件。
 
 ---
 
-如需更多帮助或反馈，请联系作者：[WANGKANG](mailto:1686617586@qq.com)。
+如需获取更多信息或支持，请访问项目主页或联系作者。感谢您使用WkDB！
