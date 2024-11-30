@@ -19,15 +19,15 @@ from setuptools import find_packages, setup, Command
 
 # Package meta-data.
 NAME = "WkDB"
-DESCRIPTION = "WkDB 是一个用于简化 SQLite 数据库操作的 Python 封装类。它提供线程安全的连接管理及创建表、插入和查询数据等功能，帮助开发者高效地进行数据库操作。"
-URL = "https://gitee.com/purify_wang/wk-sqlite3.git"  # Github
+DESCRIPTION = "WkDB对pymysql和sqlite3进行了封装，提供常用的增删改查操作，简化操作。"
+URL = "https://gitee.com/purify_wang/wk-db.git"  # Github
 # URL = "https://gitee.com/purify_wang/git_name" # Gitee
 AUTHOR = "WANGKANG"
 EMAIL = "1686617586@qq.com"
 REQUIRES_PYTHON = ">=3.10.0"
 LICENSE = "GPL-2.0"
 PLATFORMS = ["all"]
-INSTALL_REQUIRES = ["WkLog"]
+INSTALL_REQUIRES = ["WkLog", "pymysql"]
 EXTRAS_REQUIRE = {
     # 'fancy feature': ['django'],
 }
